@@ -385,6 +385,7 @@ function topForWheel(){
 function renderShelf(){
   const lib=libraryBooks();const box=$('shelf');box.innerHTML='';
   $('shelfEmpty').hidden=lib.length>0;
+  $('shelfEmpty').textContent=S.books.length?'The shelf is empty. Tap “+ Add a book” to suggest the next one.':'No books yet. Tap “+ Add a book” to put the first one on the shelf.';
   lib.forEach(b=>{
     const vs=S.votes.filter(v=>v.book_id===b.id);
     const on=!!vs.find(v=>v.member_id===S.me);
