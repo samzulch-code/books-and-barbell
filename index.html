@@ -91,6 +91,8 @@ img{max-width:100%}
 .vote .n{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink)}
 .vote u{width:16px;height:16px;border-radius:50%;border:2px solid var(--orange);display:block}
 .vote.on u{background:var(--orange)}
+.vote .keen{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1.5px solid var(--orange);color:var(--orange)}
+.vote.on .keen{background:var(--orange);color:var(--navy)}
 .vote .names{font-size:11px;line-height:1.25;color:#9fb0d2;text-align:center;word-break:break-word}
 .vote .names b{color:var(--orange);font-weight:700}
 .vote .bt{font-size:11px;font-weight:600;color:var(--mute);text-align:center;line-height:1.2;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -183,7 +185,7 @@ img{max-width:100%}
     <div class="shelf" id="shelf"></div>
     <p class="muted" id="shelfEmpty" style="text-align:center;padding:18px 8px 14px;margin:0" hidden>No books yet. Tap “+ Add a book” to put the first one on the shelf.</p>
   </div>
-  <p class="muted" style="margin:8px 2px 0">Tap the circle under a book if you'd read it. Tap again to take your vote back.</p>
+  <p class="muted" style="margin:8px 2px 0">Tap “Keen?” under any book you'd be keen to read. Vote for as many as you like, and tap again to take it back. The top 3 go on the wheel.</p>
 
   <div id="pastWrap" hidden>
     <div class="sec"><h2>Past months</h2><i></i></div>
@@ -392,8 +394,8 @@ function renderShelf(){
     const d=document.createElement('div');d.className='book';
     d.innerHTML='<div class="stand">'+coverHTML(b)+'</div>';
     const btn=document.createElement('button');btn.className='vote'+(on?' on':'');
-    btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',(on?'Remove your vote for ':'Vote for ')+b.title);
-    btn.innerHTML='<div class="bt">'+esc(b.title)+'</div><div class="n"><u></u>'+vs.length+'</div><div class="names">'+vs.map(v=>v.member_id===S.me?'<b>'+esc(nameOf(v.member_id))+'</b>':esc(nameOf(v.member_id))).join(', ')+'</div>';
+    btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',(on?'You’re keen on ':'Keen to read ')+b.title);
+    btn.innerHTML='<div class="bt">'+esc(b.title)+'</div><div class="keen">'+(on?'Keen ✓':'Keen?')+'</div><div class="n"><u></u>'+vs.length+'</div><div class="names">'+vs.map(v=>v.member_id===S.me?'<b>'+esc(nameOf(v.member_id))+'</b>':esc(nameOf(v.member_id))).join(', ')+'</div>';
     btn.addEventListener('click',()=>toggleVote(b.id,on));
     d.appendChild(btn);box.appendChild(d);
   });
