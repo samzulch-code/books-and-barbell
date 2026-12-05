@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Books and barbell</title>
+<meta name="description" content="One book. One workout. Every month.">
+<meta property="og:title" content="Books and barbell">
+<meta property="og:description" content="Vote on books, mark your progress and log the monthly workout.">
+<meta name="theme-color" content="#0d1529">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff7a1a'/%3E%3Crect x='10' y='26' width='8' height='12' rx='2' fill='%230d1529'/%3E%3Crect x='46' y='26' width='8' height='12' rx='2' fill='%230d1529'/%3E%3Crect x='18' y='30' width='28' height='4' fill='%230d1529'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one phone-width column on a navy grid, sticky name bar on top, two tabs at the bottom */
+:root{
+  --navy:#0d1529; --navy-2:#0a1122; --ink:#e8edf7; --mute:#b9c6e2; --dim:#8494b5;
+  --orange:#ff7a1a; --blue:#4a8cff; --line:rgba(170,190,230,.22); --glass:rgba(160,180,225,.09);
+  --grad:linear-gradient(120deg,#ff7a1a 0%,#ff5a6e 55%,#7a5cff 100%);
+  --display:'Archivo','Arial Black',Impact,sans-serif; --body:'Barlow','Helvetica Neue',Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--navy)}
+body{margin:0;font-family:var(--body);color:var(--ink);background-color:var(--navy);
+  background-image:linear-gradient(rgba(120,150,210,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,210,.08) 1px,transparent 1px);
+  background-size:31px 31px;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%}
+[hidden]{display:none!important}
+.page{max-width:480px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.hd{font-family:var(--display);font-weight:900;font-stretch:112%;letter-spacing:-.045em;text-transform:uppercase;line-height:.92;text-wrap:balance;margin:0}
+.cap{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#aebbd6}
+.o{color:var(--orange)}
+.sub{font-size:15px;color:var(--mute);margin:8px 0 0;line-height:1.4}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(13,21,41,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(18px,env(safe-area-inset-right,0px)) 12px max(18px,env(safe-area-inset-left,0px))}
+.me{display:flex;align-items:center;gap:8px;min-width:0}
+.av{width:30px;height:30px;border-radius:50%;background:var(--orange);color:var(--navy);font:900 14px var(--display);display:flex;align-items:center;justify-content:center;flex:none}
+.av.none{background:transparent;border:2px dashed var(--orange);color:var(--orange)}
+#meSel{background:var(--navy);color:#fff;border:1px solid rgba(170,190,230,.35);border-radius:999px;padding:7px 12px;font-weight:600;font-size:14px;max-width:170px}
+#meSel.need{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,122,26,.25)}
+.addname{max-width:480px;margin:0 auto;display:flex;gap:8px;padding:0 max(18px,env(safe-area-inset-right,0px)) 12px max(18px,env(safe-area-inset-left,0px))}
+.field{flex:1;min-width:0;background:var(--navy);color:#fff;border:1px solid rgba(170,190,230,.35);border-radius:999px;padding:9px 14px;font-size:15px}
+.field:focus,#meSel:focus,select:focus{outline:2px solid var(--orange);outline-offset:1px}
+.btn{cursor:pointer;border:0;background:var(--navy);color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;border-radius:999px;white-space:nowrap}
+.btn.or{background:var(--orange);color:var(--navy)}
+.btn.bl{background:var(--blue);color:var(--navy)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.btn:focus-visible,.vote:focus-visible,.seg button:focus-visible,.link:focus-visible,.tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hint{font-size:13px;color:var(--orange);margin:0;padding:0 max(18px,env(safe-area-inset-left,0px)) 10px;max-width:480px;margin:0 auto}
+
+.hero{padding:26px 0 4px}
+.hero .hd{font-size:clamp(44px,13vw,56px)}
+.sec{display:flex;align-items:center;gap:12px;margin:28px 0 12px}
+.sec h2{font-family:var(--display);font-weight:900;font-size:13px;letter-spacing:-.01em;text-transform:uppercase;color:var(--mute);white-space:nowrap;margin:0}
+.sec i{flex:1;height:1px;background:rgba(170,190,230,.28)}
+.link{cursor:pointer;border:0;background:none;padding:0;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);white-space:nowrap}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px}
+.tag{display:inline-block;background:var(--navy);color:#fff;font-size:10px;font-weight:700;letter-spacing:.14em;padding:5px 10px;border-radius:999px;text-transform:uppercase}
+.muted{color:var(--dim);font-size:13px;line-height:1.45}
+
+.month{border-radius:16px;padding:16px;background:var(--grad);color:var(--navy)}
+.month .row{display:flex;gap:14px}
+.month .cv{width:84px;flex:none}
+.cover{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px 5px 5px 3px;display:block;box-shadow:0 8px 18px rgba(0,0,0,.45);background:#1b2747}
+.fallback{width:100%;aspect-ratio:2/3;border-radius:3px 5px 5px 3px;padding:8px 7px;display:flex;align-items:flex-end;background:#1b2747;border:1px solid #5b6a8f;border-left:5px solid #070c18;color:var(--ink);font:900 11px/1 var(--display);text-transform:uppercase;letter-spacing:-.02em;overflow:hidden;word-break:break-word}
+.month .t{font-size:24px;color:#fff;margin:10px 0 4px}
+.month .a{font-size:14px;font-weight:600}
+.lab2{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:16px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.seg button{cursor:pointer;border:0;padding:10px 0;border-radius:999px;font-size:13px;font-weight:700;background:rgba(13,21,41,.22);color:var(--navy)}
+.seg button.on{background:var(--navy);color:#fff}
+.bar{height:8px;border-radius:99px;background:rgba(13,21,41,.22);margin:14px 0 6px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--navy);border-radius:99px;transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(13,21,41,.18);color:var(--navy)}
+.chip.f{background:var(--navy);color:#fff}
+
+.wheelwrap{display:flex;align-items:center;gap:14px}
+.wheelbox{position:relative;width:132px;height:132px;flex:none}
+.wheelbox svg{transition:transform 4s cubic-bezier(.12,.85,.18,1)}
+.pointer{position:absolute;top:-6px;left:57px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #fff}
+
+.shelfwrap{padding:14px 10px 4px}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
+.book{display:flex;flex-direction:column;min-width:0}
+.book .stand{border-bottom:4px solid #5b6a8f;padding-bottom:0;display:flex;align-items:flex-end}
+.vote{cursor:pointer;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 4px;min-width:0}
+.vote .n{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink)}
+.vote u{width:16px;height:16px;border-radius:50%;border:2px solid var(--orange);display:block}
+.vote.on u{background:var(--orange)}
+.vote .names{font-size:11px;line-height:1.25;color:#9fb0d2;text-align:center;word-break:break-word}
+.vote .names b{color:var(--orange);font-weight:700}
+.vote .bt{font-size:11px;font-weight:600;color:var(--mute);text-align:center;line-height:1.2;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.panel{padding:14px;margin-bottom:12px}
+.results{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.res{cursor:pointer;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:rgba(13,21,41,.6);border-radius:12px;padding:8px;color:var(--ink)}
+.res:hover{border-color:var(--orange)}
+.res img,.res .ph{width:38px;height:57px;object-fit:cover;border-radius:2px 4px 4px 2px;flex:none;background:#1b2747}
+.res b{display:block;font-size:14px}
+.res span{font-size:12px;color:var(--dim)}
+
+.wod{background:var(--orange);color:var(--navy);border-radius:16px;padding:16px}
+.wod ul{list-style:none;margin:12px 0 0;padding:0}
+.wod li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid rgba(13,21,41,.2);font-size:16px;font-weight:600}
+.wod li b{font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:-.04em;min-width:52px}
+.day{display:flex;align-items:center;gap:14px;padding:14px;margin-top:10px}
+.day .n{font-family:var(--display);font-weight:900;font-size:36px;letter-spacing:-.05em;color:var(--orange);line-height:1;min-width:44px;text-align:center}
+.logform{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.logform select{background:var(--navy);color:#fff;border:1px solid rgba(170,190,230,.35);border-radius:999px;padding:9px 12px}
+.log{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(170,190,230,.12);font-size:15px}
+.log u{width:15px;height:15px;border-radius:50%;border:2px solid var(--blue);flex:none}
+.log.mine u{background:var(--blue)}
+.log .w{flex:1;min-width:0}
+.log small{font-size:12px;color:var(--dim);display:block}
+.log b{font-family:var(--display);font-weight:900;font-size:16px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.x{cursor:pointer;border:0;background:none;color:var(--dim);font-size:18px;line-height:1;padding:4px 6px}
+
+.past{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(170,190,230,.12)}
+.past .cv{width:36px;flex:none}
+.past b{display:block;font-size:14px}
+.past span{font-size:12px;color:var(--dim)}
+
+.org label{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px}
+.org textarea{width:100%;min-height:120px;background:var(--navy);color:#fff;border:1px solid rgba(170,190,230,.35);border-radius:14px;padding:10px 14px;font-size:15px;resize:vertical}
+.org .field{width:100%;border-radius:12px}
+.org .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navy-2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr}
+.tab{cursor:pointer;border:0;background:none;padding:15px 0 17px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#6f7fa3}
+.tab.act{color:var(--orange);box-shadow:inset 0 2px 0 var(--orange)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;color:var(--navy);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;z-index:30;max-width:90vw;text-align:center}
+.err{color:#ffb0a0;font-size:13px;margin:8px 0 0}
+@media (max-width:360px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.wheelbox svg,.bar div{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <span class="cap">Books and barbell</span>
+    <div class="me">
+      <div class="av none" id="av">?</div>
+      <select id="meSel" aria-label="Who are you?"></select>
+    </div>
+  </div>
+  <div class="addname" id="addName" hidden>
+    <input class="field" id="addNameIn" placeholder="Your first name" maxlength="30" autocomplete="given-name">
+    <button class="btn or" id="addNameBtn">Save</button>
+  </div>
+  <p class="hint" id="hint" hidden></p>
+</header>
+
+<main class="page">
+
+<!-- BOOKS -->
+<section id="v-books">
+  <div class="hero">
+    <h1 class="hd">The <span class="o">books</span></h1>
+    <p class="sub" id="booksSub">One book, read together each month.</p>
+  </div>
+
+  <div class="sec"><h2>This month's book</h2><i></i></div>
+  <div class="month" id="monthCard">
+    <p style="margin:0;font-weight:600">Loading…</p>
+  </div>
+
+  <div class="sec"><h2>The library</h2><i></i><button class="link" id="addBookOpen">+ Add a book</button></div>
+  <div class="glass panel" id="addBook" hidden>
+    <div style="display:flex;gap:8px">
+      <input class="field" id="bookQ" placeholder="Search a title or author" maxlength="120">
+      <button class="btn or" id="bookGo">Search</button>
+    </div>
+    <div class="results" id="bookRes"></div>
+    <p class="err" id="bookErr" hidden></p>
+  </div>
+  <div class="glass shelfwrap">
+    <div class="shelf" id="shelf"></div>
+    <p class="muted" id="shelfEmpty" style="text-align:center;padding:18px 8px 14px;margin:0" hidden>No books yet. Tap “+ Add a book” to put the first one on the shelf.</p>
+  </div>
+  <p class="muted" style="margin:8px 2px 0">Tap the circle under a book if you'd read it. Tap again to take your vote back.</p>
+
+  <div id="pastWrap" hidden>
+    <div class="sec"><h2>Past months</h2><i></i></div>
+    <div id="past"></div>
+  </div>
+</section>
+
+<!-- BARBELL -->
+<section id="v-barbell" hidden>
+  <div class="hero">
+    <h1 class="hd">The <span class="o">barbell</span></h1>
+    <p class="sub">Practise it all month. Do it together on the day.</p>
+  </div>
+
+  <div class="wod" id="wod" style="margin-top:18px"></div>
+  <div class="glass day" id="dayBox"></div>
+
+  <div class="sec"><h2>Practice log</h2><i></i><button class="link" id="logOpen">+ Log a session</button></div>
+  <form class="logform" id="logForm" hidden>
+    <select id="logKind" aria-label="Session type"><option value="full">Full</option><option value="half">Half</option><option value="practice">Practice</option></select>
+    <input class="field" id="logRes" placeholder="Time or result, like 48:12" maxlength="40">
+    <button class="btn bl" type="submit">Log</button>
+  </form>
+  <div id="logs"></div>
+  <p class="muted" id="logsEmpty" hidden>No sessions yet this month. Log your first practice run.</p>
+
+  <div id="pastWod" hidden>
+    <div class="sec"><h2>Past workouts</h2><i></i></div>
+    <div id="pastW"></div>
+  </div>
+</section>
+
+<!-- ORGANISER -->
+<section id="v-organiser" hidden>
+  <div class="hero">
+    <h1 class="hd">Organiser</h1>
+    <p class="sub">Set the month up, then spin on the day. Everyone sees the result.</p>
+  </div>
+
+  <div class="sec"><h2>The spin-off</h2><i></i></div>
+  <div class="month">
+    <div class="wheelwrap">
+      <div style="flex:1;min-width:0">
+        <span class="tag" id="spinTag">Top 3</span>
+        <h3 class="hd" id="spinTitle" style="font-size:24px;color:#fff;margin:10px 0 6px">Spin for this month</h3>
+        <p style="margin:0 0 12px;font-size:13px;font-weight:600" id="spinSub"></p>
+        <button class="btn" id="spinBtn">Spin it</button>
+      </div>
+      <div class="wheelbox"><svg id="wheel" viewBox="-50 -50 100 100" width="132" height="132" aria-hidden="true"></svg><div class="pointer"></div></div>
+    </div>
+    <div id="shareRow" hidden style="margin-top:14px"><a class="btn" id="shareWa" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Share to WhatsApp</a></div>
+  </div>
+
+  <form class="glass panel org" id="orgForm" style="margin-top:14px">
+    <div class="sec" style="margin-top:4px"><h2 id="orgMonthLab">This month</h2><i></i></div>
+    <div class="grid2">
+      <div><label for="oSpin">Spin date</label><input class="field" type="date" id="oSpin"></div>
+      <div><label for="oNext">Next spin</label><input class="field" type="date" id="oNext"></div>
+    </div>
+    <label for="oName">Workout name</label>
+    <input class="field" id="oName" maxlength="80" placeholder="The Murph">
+    <label for="oMoves">Workout, one line each</label>
+    <textarea id="oMoves" placeholder="1 mile run&#10;100 pull-ups&#10;200 push-ups&#10;300 squats&#10;1 mile run"></textarea>
+    <div class="grid2">
+      <div><label for="oDay">Group day</label><input class="field" type="datetime-local" id="oDay"></div>
+      <div><label for="oPlace">Where</label><input class="field" id="oPlace" maxlength="120" placeholder="Park or gym"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn or" type="submit">Save month</button>
+      <button class="btn ghost" type="button" id="newMonth">Start next month</button>
+    </div>
+    <p class="err" id="orgErr" hidden></p>
+  </form>
+</section>
+
+</main>
+
+<nav class="tabs"><div class="in">
+  <button class="tab act" data-v="books">📖 Books</button>
+  <button class="tab" data-v="barbell">🏋️ Barbell</button>
+</div></nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const SB='https://onydtmiqvpouvzyqsjmx.supabase.co/rest/v1/';
+const KEY='sb_publishable_hRuw69Y7FfwyZUEjlbfUHA_N7t0WSPx';
+const LS_ME='bb-member-id';
+const S={members:[],books:[],votes:[],progress:[],months:[],logs:[],me:null,loaded:false};
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function api(path,opt={}){
+  const h={apikey:KEY,'Content-Type':'application/json'};
+  if(opt.prefer)h.Prefer=opt.prefer;
+  const r=await fetch(SB+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){} const e=new Error(m||('HTTP '+r.status));e.status=r.status;throw e;}
+  if(r.status===204)return null;
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+function parseDate(d){if(!d)return null;const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd);}
+function niceDate(d){const x=parseDate(d);return x?DAYS[x.getDay()]+' '+ord(x.getDate())+' '+MONTHS[x.getMonth()]:'';}
+function monthName(k){const [y,m]=k.split('-').map(Number);return MONTHS[m-1];}
+function monthKey(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function shortWhen(iso){const d=new Date(iso);return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3);}
+function timeStr(d){let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+ap;}
+const member=id=>S.members.find(m=>m.id===id);
+const nameOf=id=>(member(id)||{}).name||'Someone';
+const book=id=>S.books.find(b=>b.id===id);
+const cur=()=>S.months[0]||null;
+function coverHTML(b,cls='cover'){
+  if(b&&b.cover_url&&b.cover_url.startsWith('https://covers.openlibrary.org/'))return '<img class="'+cls+'" loading="lazy" alt="'+esc(b.title)+'" src="'+esc(b.cover_url)+'">';
+  return '<div class="fallback">'+esc(b?b.title:'')+'</div>';
+}
+
+/* ---------- data ---------- */
+async function load(){
+  try{
+    const [members,books,votes,progress,months]=await Promise.all([
+      api('bb_members?select=id,name&order=name'),
+      api('bb_books?select=*&order=created_at'),
+      api('bb_votes?select=book_id,member_id,created_at&order=created_at'),
+      api('bb_progress?select=book_id,member_id,status'),
+      api('bb_months?select=*&order=month.desc')
+    ]);
+    Object.assign(S,{members,books,votes,progress,months});
+    const m=cur();
+    S.logs=m?await api('bb_logs?select=*&month=eq.'+encodeURIComponent(m.month)+'&order=created_at.desc'):[];
+    S.loaded=true;
+    const saved=lsGet(LS_ME);
+    S.me=saved&&member(saved)?saved:(S.me&&member(S.me)?S.me:null);
+    render();
+  }catch(e){
+    $('monthCard').innerHTML='<p style="margin:0;font-weight:600">Couldn’t load the group’s data. Check your connection and refresh.</p>';
+  }
+}
+
+/* ---------- who am I ---------- */
+function renderMe(){
+  const sel=$('meSel');const prev=sel.value;
+  sel.innerHTML='';
+  const o0=document.createElement('option');o0.value='';o0.textContent='Pick your name';sel.appendChild(o0);
+  S.members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
+  const oa=document.createElement('option');oa.value='__add';oa.textContent='+ Add my name';sel.appendChild(oa);
+  sel.value=S.me||(prev==='__add'?'__add':'');
+  sel.classList.toggle('need',!S.me);
+  const av=$('av');
+  if(S.me){av.textContent=nameOf(S.me).charAt(0).toUpperCase();av.classList.remove('none');}
+  else{av.textContent='?';av.classList.add('none');}
+}
+$('meSel').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(v==='__add'){$('addName').hidden=false;$('addNameIn').focus();return;}
+  $('addName').hidden=true;
+  S.me=v||null; if(v)lsSet(LS_ME,v); hint('');
+  render();
+});
+async function saveName(){
+  const inp=$('addNameIn');let n=inp.value.trim().replace(/\s+/g,' ');
+  if(!n){hint('Type your name first.');inp.focus();return;}
+  n=n.charAt(0).toUpperCase()+n.slice(1);
+  const existing=S.members.find(m=>m.name.toLowerCase()===n.toLowerCase());
+  try{
+    let id;
+    if(existing)id=existing.id;
+    else{const r=await api('bb_members',{method:'POST',body:{name:n},prefer:'return=representation'});id=r[0].id;S.members.push(r[0]);S.members.sort((a,b)=>a.name.localeCompare(b.name));}
+    S.me=id;lsSet(LS_ME,id);inp.value='';$('addName').hidden=true;hint('');
+    toast(existing?'Welcome back, '+existing.name:'Hi '+n+', you’re in');render();
+  }catch(e){
+    if(e.status===409){await load();const m=S.members.find(x=>x.name.toLowerCase()===n.toLowerCase());if(m){S.me=m.id;lsSet(LS_ME,m.id);$('addName').hidden=true;render();}}
+    else hint('Couldn’t save your name. Try again.');
+  }
+}
+$('addNameBtn').addEventListener('click',saveName);
+$('addNameIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveName();});
+function hint(m){const h=$('hint');h.textContent=m;h.hidden=!m;}
+function needMe(){if(S.me)return true;hint('Pick your name at the top first, or add it.');$('meSel').focus();window.scrollTo({top:0,behavior:'smooth'});return false;}
+
+/* ---------- books ---------- */
+function libraryBooks(){
+  const lib=S.books.filter(b=>b.status==='library');
+  const count=id=>S.votes.filter(v=>v.book_id===id).length;
+  return lib.sort((a,b)=>count(b.id)-count(a.id)||a.created_at.localeCompare(b.created_at));
+}
+function topForWheel(){
+  const lib=libraryBooks();const count=id=>S.votes.filter(v=>v.book_id===id).length;
+  const withVotes=lib.filter(b=>count(b.id)>0);
+  if(withVotes.length<=3)return withVotes.length?withVotes:lib.slice(0,3);
+  const cut=count(withVotes[2].id);
+  return withVotes.filter(b=>count(b.id)>=cut).slice(0,8);
+}
+function renderShelf(){
+  const lib=libraryBooks();const box=$('shelf');box.innerHTML='';
+  $('shelfEmpty').hidden=lib.length>0;
+  lib.forEach(b=>{
+    const vs=S.votes.filter(v=>v.book_id===b.id);
+    const on=!!vs.find(v=>v.member_id===S.me);
+    const d=document.createElement('div');d.className='book';
+    d.innerHTML='<div class="stand">'+coverHTML(b)+'</div>';
+    const btn=document.createElement('button');btn.className='vote'+(on?' on':'');
+    btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',(on?'Remove your vote for ':'Vote for ')+b.title);
+    btn.innerHTML='<div class="bt">'+esc(b.title)+'</div><div class="n"><u></u>'+vs.length+'</div><div class="names">'+vs.map(v=>v.member_id===S.me?'<b>'+esc(nameOf(v.member_id))+'</b>':esc(nameOf(v.member_id))).join(', ')+'</div>';
+    btn.addEventListener('click',()=>toggleVote(b.id,on));
+    d.appendChild(btn);box.appendChild(d);
+  });
+}
+async function toggleVote(bookId,on){
+  if(!needMe())return;
+  const me=S.me;
+  if(on)S.votes=S.votes.filter(v=>!(v.book_id===bookId&&v.member_id===me));
+  else S.votes.push({book_id:bookId,member_id:me,created_at:new Date().toISOString()});
+  renderShelf();renderMonth();
+  try{
+    if(on)await api('bb_votes?book_id=eq.'+bookId+'&member_id=eq.'+me,{method:'DELETE'});
+    else await api('bb_votes',{method:'POST',body:{book_id:bookId,member_id:me},prefer:'resolution=ignore-duplicates'});
+  }catch(e){toast('Vote didn’t save. Try again.');load();}
+}
+
+function renderMonth(){
+  const m=cur();const card=$('monthCard');
+  if(!m){card.innerHTML='<p style="margin:0;font-weight:600">No month set up yet.</p>';return;}
+  $('booksSub').textContent=monthName(m.month)+' · one book, read together.';
+  const b=m.book_id?book(m.book_id):null;
+  if(!b){
+    const top=topForWheel();
+    card.innerHTML='<span class="tag">'+(m.spun_on?'Spins on '+esc(niceDate(m.spun_on)):'Spin date to be set')+'</span>'+
+      '<h3 class="hd t">'+esc(monthName(m.month))+'’s book</h3>'+
+      '<p class="a" style="margin:0">'+(top.length?'On the wheel right now: '+top.map(x=>esc(x.title)).join(', ')+'.':'Add books and vote. The top 3 go on the wheel.')+'</p>'+
+      '<p style="margin:10px 0 0;font-size:13px;font-weight:600">Votes stay open until the spin.</p>';
+    return;
+  }
+  const mine=(S.progress.find(p=>p.book_id===b.id&&p.member_id===S.me)||{}).status??0;
+  const people=S.members;
+  const st=id=>(S.progress.find(p=>p.book_id===b.id&&p.member_id===id)||{}).status??0;
+  const done=people.filter(p=>st(p.id)===2).length;
+  card.innerHTML='<div class="row"><div class="cv">'+coverHTML(b)+'</div><div style="min-width:0">'+
+    '<span class="tag">Spun on '+esc(niceDate(m.spun_on))+'</span>'+
+    '<h3 class="hd t">'+esc(b.title)+'</h3>'+(b.author?'<div class="a">'+esc(b.author)+'</div>':'')+'</div></div>'+
+    '<div class="lab2">Mark your progress</div>'+
+    '<div class="seg" role="group" aria-label="Your progress"><button data-s="0">Not started</button><button data-s="1">Reading</button><button data-s="2">Finished</button></div>'+
+    '<div class="bar"><div id="bar"></div></div>'+
+    '<div style="font-size:13px;font-weight:700">'+done+' of '+people.length+' finished</div>'+
+    '<div class="chips">'+people.map(p=>{const s=st(p.id);return '<span class="chip'+(s===2?' f':'')+'">'+esc(p.name)+(s===2?' ✓':s===1?' · reading':'')+'</span>';}).join('')+'</div>';
+  card.querySelectorAll('.seg button').forEach(btn=>{
+    const s=+btn.dataset.s;btn.classList.toggle('on',!!S.me&&s===mine);btn.setAttribute('aria-pressed',!!S.me&&s===mine);
+    btn.addEventListener('click',()=>setProgress(b.id,s));
+  });
+  requestAnimationFrame(()=>{const bar=$('bar');if(bar)bar.style.width=(people.length?Math.round(done/people.length*100):0)+'%';});
+}
+async function setProgress(bookId,s){
+  if(!needMe())return;
+  const me=S.me;const ex=S.progress.find(p=>p.book_id===bookId&&p.member_id===me);
+  if(ex)ex.status=s;else S.progress.push({book_id:bookId,member_id:me,status:s});
+  renderMonth();
+  try{await api('bb_progress?on_conflict=book_id,member_id',{method:'POST',body:{book_id:bookId,member_id:me,status:s,updated_at:new Date().toISOString()},prefer:'resolution=merge-duplicates'});
+    if(s===2)toast('Nice one. Marked as finished');}
+  catch(e){toast('Didn’t save. Try again.');load();}
+}
+
+function renderPast(){
+  const past=S.months.slice(1);
+  $('pastWrap').hidden=!past.some(m=>m.book_id);
+  $('past').innerHTML=past.filter(m=>m.book_id).map(m=>{const b=book(m.book_id);return '<div class="past"><div class="cv">'+coverHTML(b)+'</div><div><b>'+esc(b?b.title:'')+'</b><span>'+esc(monthName(m.month)+' '+m.month.slice(0,4))+'</span></div></div>';}).join('');
+  $('pastWod').hidden=!past.some(m=>m.workout_name);
+  $('pastW').innerHTML=past.filter(m=>m.workout_name).map(m=>'<div class="past"><div><b>'+esc(m.workout_name)+'</b><span>'+esc(monthName(m.month)+' '+m.month.slice(0,4))+'</span></div></div>').join('');
+}
+
+/* add a book (Open Library search) */
+$('addBookOpen').addEventListener('click',()=>{if(!needMe())return;const p=$('addBook');p.hidden=!p.hidden;if(!p.hidden)$('bookQ').focus();});
+async function searchBooks(){
+  const q=$('bookQ').value.trim();const res=$('bookRes'),err=$('bookErr');err.hidden=true;
+  if(!q){err.textContent='Type a title or author first.';err.hidden=false;return;}
+  res.innerHTML='<p class="muted" style="margin:0">Searching…</p>';
+  let docs=[];
+  try{const r=await fetch('https://openlibrary.org/search.json?limit=6&fields=title,author_name,cover_i&q='+encodeURIComponent(q));docs=(await r.json()).docs||[];}
+  catch(e){docs=[];}
+  res.innerHTML='';
+  docs.forEach(d=>{
+    const b=document.createElement('button');b.type='button';b.className='res';
+    const cover=d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':null;
+    b.innerHTML=(cover?'<img alt="" src="https://covers.openlibrary.org/b/id/'+encodeURIComponent(d.cover_i)+'-S.jpg">':'<div class="ph"></div>')+'<div><b>'+esc(d.title)+'</b><span>'+esc((d.author_name||[]).slice(0,2).join(', '))+'</span></div>';
+    b.addEventListener('click',()=>addBook(d.title,(d.author_name||[])[0]||null,cover));
+    res.appendChild(b);
+  });
+  const plain=document.createElement('button');plain.type='button';plain.className='res';
+  plain.innerHTML='<div class="ph"></div><div><b>Add “'+esc(q)+'” without a cover</b><span>If it’s not in the list</span></div>';
+  plain.addEventListener('click',()=>addBook(q,null,null));
+  res.appendChild(plain);
+}
+$('bookGo').addEventListener('click',searchBooks);
+$('bookQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchBooks();});
+async function addBook(title,author,cover){
+  if(!needMe())return;
+  title=String(title).slice(0,200);
+  const dup=S.books.find(b=>b.title.trim().toLowerCase()===title.trim().toLowerCase());
+  if(dup){toast('“'+dup.title+'” is already on the shelf');return;}
+  try{
+    const r=await api('bb_books',{method:'POST',body:{title,author:author?String(author).slice(0,200):null,cover_url:cover,added_by:S.me},prefer:'return=representation'});
+    await api('bb_votes',{method:'POST',body:{book_id:r[0].id,member_id:S.me},prefer:'resolution=ignore-duplicates'});
+    $('addBook').hidden=true;$('bookQ').value='';$('bookRes').innerHTML='';
+    toast('Added, with your vote');load();
+  }catch(e){const err=$('bookErr');err.textContent=e.status===409?'That book is already on the shelf.':'Couldn’t add it. Try again.';err.hidden=false;}
+}
+
+/* ---------- barbell ---------- */
+function renderWod(){
+  const m=cur();const w=$('wod');
+  if(!m||!m.workout_name){w.innerHTML='<span class="tag">This month’s workout</span><h3 class="hd" style="font-size:30px;margin-top:12px">Coming soon</h3><p style="margin:10px 0 0;font-weight:600">The workout for '+esc(m?monthName(m.month):'this month')+' hasn’t been posted yet.</p>';}
+  else{
+    const moves=Array.isArray(m.workout_moves)?m.workout_moves:[];
+    w.innerHTML='<span class="tag">'+esc(monthName(m.month))+'’s workout</span><h3 class="hd" style="font-size:34px;margin-top:12px">'+esc(m.workout_name)+'</h3>'+
+      (moves.length?'<ul>'+moves.map(x=>{const s=String(x);const mt=s.match(/^(\S*\d\S*)\s+(.*)$/);return mt?'<li><b>'+esc(mt[1])+'</b>'+esc(mt[2])+'</li>':'<li>'+esc(s)+'</li>';}).join('')+'</ul>':'');
+  }
+  const d=$('dayBox');
+  if(m&&m.group_day){
+    const gd=new Date(m.group_day);const days=Math.ceil((new Date(gd.getFullYear(),gd.getMonth(),gd.getDate())-new Date(new Date().toDateString()))/864e5);
+    d.innerHTML='<div class="n">'+(days>0?days:days===0?'🔥':'✓')+'</div><div><div class="cap" style="color:#fff">'+(days>0?'Days to group day':days===0?'Group day is today':'Group day done')+'</div><div style="font-size:14px;color:var(--mute);margin-top:3px">'+esc(shortWhen(m.group_day)+' · '+timeStr(gd)+(m.group_place?' · '+m.group_place:''))+'</div></div>';
+  }else d.innerHTML='<div class="n">–</div><div><div class="cap" style="color:#fff">Group day</div><div style="font-size:14px;color:var(--mute);margin-top:3px">Date to be set</div></div>';
+}
+function renderLogs(){
+  const box=$('logs');box.innerHTML='';$('logsEmpty').hidden=S.logs.length>0;
+  S.logs.forEach(l=>{
+    const row=document.createElement('div');row.className='log'+(l.member_id===S.me?' mine':'');
+    row.innerHTML='<u></u><div class="w">'+esc(nameOf(l.member_id))+'<small>'+esc(shortWhen(l.created_at)+' · '+l.kind)+'</small></div><b>'+esc(l.result)+'</b>';
+    if(l.member_id===S.me){const x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Delete this session');x.textContent='×';x.addEventListener('click',()=>delLog(l.id));row.appendChild(x);}
+    box.appendChild(row);
+  });
+}
+$('logOpen').addEventListener('click',()=>{if(!needMe())return;const f=$('logForm');f.hidden=!f.hidden;if(!f.hidden)$('logRes').focus();});
+$('logForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!needMe())return;
+  const r=$('logRes');const v=r.value.trim();
+  if(!v){r.placeholder='Add your time first';r.focus();return;}
+  const m=cur();if(!m)return;
+  try{const row=await api('bb_logs',{method:'POST',body:{member_id:S.me,month:m.month,kind:$('logKind').value,result:v},prefer:'return=representation'});
+    S.logs.unshift(row[0]);r.value='';$('logForm').hidden=true;renderLogs();toast('Session logged');}
+  catch(err){toast('Didn’t save. Try again.');}
+});
+async function delLog(id){
+  S.logs=S.logs.filter(l=>l.id!==id);renderLogs();
+  try{await api('bb_logs?id=eq.'+id+'&member_id=eq.'+S.me,{method:'DELETE'});}catch(e){load();}
+}
+
+/* ---------- organiser ---------- */
+let wheelBooks=[],rot=0,spinning=false;
+function drawWheel(){
+  const m=cur();wheelBooks=topForWheel();const svg=$('wheel');
+  const n=wheelBooks.length;const fills=['#1b2747','#141d38','#232f55','#18223f','#202b4d','#121a33','#26335c','#1d2849'];
+  let out='<circle r="49" fill="#0d1529"/>';
+  if(n===1)out+='<circle r="46" fill="#1b2747"/><text x="0" y="-18" font-family="Archivo,Arial" font-weight="900" font-size="6" fill="#fff" text-anchor="middle">'+esc(wheelBooks[0].title.slice(0,14).toUpperCase())+'</text>';
+  for(let i=0;i<n&&n>1;i++){
+    const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2;
+    const x0=46*Math.cos(a0),y0=46*Math.sin(a0),x1=46*Math.cos(a1),y1=46*Math.sin(a1);
+    out+='<path d="M0 0 L'+x0.toFixed(2)+' '+y0.toFixed(2)+' A46 46 0 '+(a1-a0>Math.PI?1:0)+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+' Z" fill="'+fills[i%fills.length]+'" stroke="#0d1529" stroke-width=".6"/>';
+    const am=(a0+a1)/2,deg=am*180/Math.PI;
+    out+='<text transform="rotate('+deg.toFixed(1)+') translate(27 0)" font-family="Archivo,Arial" font-weight="900" font-size="'+(n>4?4.6:5.6)+'" fill="#fff" text-anchor="middle" dominant-baseline="middle">'+esc(wheelBooks[i].title.slice(0,13).toUpperCase())+'</text>';
+  }
+  out+='<circle r="5" fill="#ff7a1a"/>';svg.innerHTML=out;
+  const done=m&&m.book_id;
+  $('spinTag').textContent=done?'Spun on '+niceDate(m.spun_on):(n?'Top '+n+(n>3?' (tie)':'')+' · equal odds':'Nothing to spin yet');
+  if(!spinning){
+    $('spinTitle').textContent=done?(book(m.book_id)||{}).title||'':(m?monthName(m.month)+'’s book':'This month');
+    $('spinSub').textContent=done?'Locked in. Start next month to spin again.':(n?'Spin when the group’s ready.':'Add books and get votes in first.');
+  }
+  $('spinBtn').hidden=!!done||!n;
+  $('shareRow').hidden=!done;
+  if(done){const b=book(m.book_id);$('shareWa').href='https://wa.me/?text='+encodeURIComponent('📖 Books and barbell: '+monthName(m.month)+'’s book is '+(b?b.title:'')+(b&&b.author?' by '+b.author:'')+'. Mark your progress here: '+location.href.split('#')[0]);}
+}
+$('spinBtn').addEventListener('click',async()=>{
+  const m=cur();if(!m||spinning||!wheelBooks.length)return;
+  spinning=true;$('spinBtn').hidden=true;
+  const n=wheelBooks.length,pick=Math.floor(Math.random()*n);
+  const mid=((pick+.5)/n)*360;
+  rot=Math.ceil(rot/360)*360+5*360+(360-mid);
+  $('wheel').style.transform='rotate('+rot+'deg)';
+  $('spinTitle').textContent='Spinning…';$('spinSub').textContent='';
+  const chosen=wheelBooks[pick];
+  setTimeout(async()=>{
+    $('spinTitle').textContent=chosen.title;
+    try{
+      const prev=S.books.filter(b=>b.status==='current');
+      for(const p of prev)await api('bb_books?id=eq.'+p.id,{method:'PATCH',body:{status:'read'}});
+      await api('bb_books?id=eq.'+chosen.id,{method:'PATCH',body:{status:'current'}});
+      await api('bb_months?month=eq.'+m.month,{method:'PATCH',body:{book_id:chosen.id,spun_on:todayStr(),updated_at:new Date().toISOString()}});
+      toast(chosen.title+' it is');
+    }catch(e){toast('The result didn’t save. Spin again.');}
+    spinning=false;await load();
+  },window.matchMedia('(prefers-reduced-motion: reduce)').matches?300:4200);
+});
+function fillOrg(){
+  const m=cur();if(!m)return;
+  $('orgMonthLab').textContent=monthName(m.month)+' '+m.month.slice(0,4);
+  if(document.activeElement&&$('orgForm').contains(document.activeElement))return;
+  $('oSpin').value=m.spun_on||'';$('oNext').value=m.next_spin||'';
+  $('oName').value=m.workout_name||'';
+  $('oMoves').value=(Array.isArray(m.workout_moves)?m.workout_moves:[]).join('\n');
+  if(m.group_day){const d=new Date(m.group_day);const p=n=>String(n).padStart(2,'0');$('oDay').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}else $('oDay').value='';
+  $('oPlace').value=m.group_place||'';
+}
+$('orgForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=cur();if(!m)return;$('orgErr').hidden=true;
+  const moves=$('oMoves').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,20);
+  const body={spun_on:$('oSpin').value||null,next_spin:$('oNext').value||null,workout_name:$('oName').value.trim()||null,workout_moves:moves,group_day:$('oDay').value?new Date($('oDay').value).toISOString():null,group_place:$('oPlace').value.trim()||null,updated_at:new Date().toISOString()};
+  try{await api('bb_months?month=eq.'+m.month,{method:'PATCH',body});document.activeElement.blur();toast('Month saved');load();}
+  catch(err){$('orgErr').textContent='Couldn’t save. Check the fields and try again.';$('orgErr').hidden=false;}
+});
+let confirmNew=false;
+$('newMonth').addEventListener('click',async()=>{
+  const m=cur();if(!m)return;
+  const [y,mo]=m.month.split('-').map(Number);const next=monthKey(new Date(y,mo,1));
+  if(!confirmNew){confirmNew=true;$('newMonth').textContent='Tap again to start '+monthName(next);setTimeout(()=>{confirmNew=false;$('newMonth').textContent='Start next month';},4000);return;}
+  confirmNew=false;$('newMonth').textContent='Start next month';
+  try{
+    if(m.book_id)await api('bb_books?id=eq.'+m.book_id,{method:'PATCH',body:{status:'read'}});
+    await api('bb_months',{method:'POST',body:{month:next,spun_on:m.next_spin||null},prefer:'resolution=ignore-duplicates'});
+    toast(monthName(next)+' started');load();
+  }catch(e){toast('Couldn’t start the next month.');}
+});
+
+/* ---------- views ---------- */
+function view(){const h=location.hash.replace('#','');return ['books','barbell','organiser'].includes(h)?h:'books';}
+function showView(){
+  const v=view();
+  ['books','barbell','organiser'].forEach(k=>$('v-'+k).hidden=k!==v);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.dataset.v===v));
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash=t.dataset.v;window.scrollTo(0,0);}));
+window.addEventListener('hashchange',showView);
+
+function render(){
+  renderMe();renderMonth();renderShelf();renderPast();renderWod();renderLogs();
+  if(!spinning)drawWheel();fillOrg();
+}
+
+showView();load();
+setInterval(()=>{if(document.visibilityState==='visible'&&!spinning&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))load();},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load();});
+</script>
+</body>
+</html>
