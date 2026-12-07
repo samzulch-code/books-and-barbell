@@ -185,7 +185,7 @@ img{max-width:100%}
     <div class="shelf" id="shelf"></div>
     <p class="muted" id="shelfEmpty" style="text-align:center;padding:18px 8px 14px;margin:0" hidden>No books yet. Tap “+ Add a book” to put the first one on the shelf.</p>
   </div>
-  <p class="muted" style="margin:8px 2px 0">Tap “Keen?” under any book you'd be keen to read. Vote for as many as you like, and tap again to take it back. The top 3 go on the wheel.</p>
+  <p class="muted" style="margin:8px 2px 0">Tap “Keen?” under any book you'd be keen to read. Vote for as many as you like, and tap again to take it back. The top 3 go on the wheel. If books tie for third, only the ones above the tie go on.</p>
 
   <div id="pastWrap" hidden>
     <div class="sec"><h2>Past months</h2><i></i></div>
@@ -382,7 +382,9 @@ function topForWheel(){
   const withVotes=lib.filter(b=>count(b.id)>0);
   if(withVotes.length<=3)return withVotes.length?withVotes:lib.slice(0,3);
   const cut=count(withVotes[2].id);
-  return withVotes.filter(b=>count(b.id)>=cut).slice(0,8);
+  const clear=withVotes.filter(b=>count(b.id)>cut);
+  if(count(withVotes[3].id)<cut)return withVotes.slice(0,3);
+  return clear.length>=2?clear:withVotes.filter(b=>count(b.id)>=cut).slice(0,8);
 }
 function renderShelf(){
   const lib=libraryBooks();const box=$('shelf');box.innerHTML='';
@@ -553,7 +555,7 @@ function drawWheel(){
   }
   out+='<circle r="5" fill="#ff7a1a"/>';svg.innerHTML=out;
   const done=m&&m.book_id;
-  $('spinTag').textContent=done?'Spun on '+niceDate(m.spun_on):(n?'Top '+n+(n>3?' (tie)':'')+' · equal odds':'Nothing to spin yet');
+  $('spinTag').textContent=done?'Spun on '+niceDate(m.spun_on):(n?'Top '+n+' · equal odds':'Nothing to spin yet');
   if(!spinning){
     $('spinTitle').textContent=done?(book(m.book_id)||{}).title||'':(m?monthName(m.month)+'’s book':'This month');
     $('spinSub').textContent=done?'Locked in. Start next month to spin again.':(n?'Spin when the group’s ready.':'Add books and get votes in first.');
